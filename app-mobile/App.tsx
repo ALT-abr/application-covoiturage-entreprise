@@ -5,11 +5,30 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { couleurs } from './src/theme';
+import Connexion from './src/screens/Connexion';
+import Inscription from './src/screens/Inscription';
 
 const onglets = ['Accueil', 'Covoiturages', 'Salariés'];
 
 export default function App() {
   const [ongletActif, setOngletActif] = useState('Accueil');
+  // 'connexion' | 'inscription' | 'app'
+  const [page, setPage] = useState('connexion');
+
+  if (page !== 'app') {
+    return (
+      <SafeAreaProvider>
+        <SafeAreaView style={styles.ecran}>
+          <StatusBar style="dark" />
+          {page === 'connexion' ? (
+            <Connexion onConnexion={() => setPage('app')} onAllerInscription={() => setPage('inscription')} />
+          ) : (
+            <Inscription onInscription={() => setPage('app')} onAllerConnexion={() => setPage('connexion')} />
+          )}
+        </SafeAreaView>
+      </SafeAreaProvider>
+    );
+  }
 
   return (
     <SafeAreaProvider>

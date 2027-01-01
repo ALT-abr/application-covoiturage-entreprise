@@ -7,4 +7,5 @@ export const couleurs = {
   gris: '#6b6b6b',
   bordure: '#e6e6e6',
   fond: '#ffffff',
+  bleu: '#1a73e8',
 };
