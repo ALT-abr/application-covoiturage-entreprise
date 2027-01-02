@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { couleurs } from './src/theme';
+import { Employe } from './src/api';
 import Connexion from './src/screens/Connexion';
 import Inscription from './src/screens/Inscription';
 
@@ -12,18 +13,36 @@ const onglets = ['Accueil', 'Covoiturages', 'Salariés'];
 
 export default function App() {
   const [ongletActif, setOngletActif] = useState('Accueil');
-  // 'connexion' | 'inscription' | 'app'
+  // Écran affiché : 'connexion' | 'inscription' | 'app' (application principale)
   const [page, setPage] = useState('connexion');
+  // Session utilisateur : token à passer aux futures requêtes API protégées + profil du salarié
+  const [token, setToken] = useState<string | null>(null);
+  const [employe, setEmploye] = useState<Employe | null>(null);
 
+  // Appelé après une connexion ou une inscription réussie
+  function ouvrirSession(nouveauToken: string, nouvelEmploye: Employe) {
+    setToken(nouveauToken);
+    setEmploye(nouvelEmploye);
+    setPage('app');
+  }
+
+  // Vide la session et renvoie sur l'écran de connexion
+  function seDeconnecter() {
+    setToken(null);
+    setEmploye(null);
+    setPage('connexion');
+  }
+
+  // Tant que l'utilisateur n'est pas connecté, on affiche Connexion ou Inscription
   if (page !== 'app') {
     return (
       <SafeAreaProvider>
         <SafeAreaView style={styles.ecran}>
           <StatusBar style="dark" />
           {page === 'connexion' ? (
-            <Connexion onConnexion={() => setPage('app')} onAllerInscription={() => setPage('inscription')} />
+            <Connexion onConnexion={ouvrirSession} onAllerInscription={() => setPage('inscription')} />
           ) : (
-            <Inscription onInscription={() => setPage('app')} onAllerConnexion={() => setPage('connexion')} />
+            <Inscription onInscription={ouvrirSession} onAllerConnexion={() => setPage('connexion')} />
           )}
         </SafeAreaView>
       </SafeAreaProvider>
@@ -39,11 +58,26 @@ export default function App() {
         <View style={styles.entete}>
           <View style={styles.point} />
           <Text style={styles.titre}>Covoiturage</Text>
+          <Pressable style={styles.deconnexion} onPress={seDeconnecter}>
+            <Text style={styles.deconnexionTexte}>Déconnexion</Text>
+          </Pressable>
         </View>
 
-        {/* Contenu de la page */}
+        {/* Contenu de la page : sur Accueil on affiche le profil et l'horaire du salarié connecté */}
         <View style={styles.contenu}>
-          <Text style={styles.texte}>Page : {ongletActif}</Text>
+          {ongletActif === 'Accueil' && employe ? (
+            <>
+              <Text style={styles.bonjour}>
+                Bonjour {employe.prenom_employe} {employe.nom_employe}
+              </Text>
+              <Text style={styles.texte}>Service : {employe.nom_service}</Text>
+              <Text style={styles.texte}>
+                Horaire de début : {employe.heure_debut.slice(0, 5)}
+              </Text>
+            </>
+          ) : (
+            <Text style={styles.texte}>Page : {ongletActif}</Text>
+          )}
         </View>
 
         {/* Menu de navigation */}
@@ -84,6 +118,19 @@ const styles = StyleSheet.create({
     fontSize: 24, 
     fontWeight: '700', 
     color: couleurs.texte 
+  },
+  deconnexion: {
+    marginLeft: 'auto',
+  },
+  deconnexionTexte: {
+    color: couleurs.rouge,
+    fontWeight: '600',
+  },
+  bonjour: {
+    fontSize: 20,
+    fontWeight: '700',
+    color: couleurs.texte,
+    marginBottom: 8,
   },
   contenu: { 
     flex: 1, 

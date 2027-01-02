@@ -1,8 +1,9 @@
 <?php
-$config = require __DIR__ . '/../../config.php';    //correction du chemin car on a déplacé tout le projet web dans un dossier web-test
+$config = require __DIR__ . '/../config.php';
+$port = $config['port'] ?? 3306;
 
     $pdo = new PDO(
-        "mysql:host={$config['host']};port={$config['port']};dbname={$config['dbname']};charset=utf8mb4",   //gestion des caractères et accents
+        "mysql:host={$config['host']};port={$port};dbname={$config['dbname']};charset=utf8mb4",   //gestion des caractères et accents
         $config['user'],
         $config['password'],
         [
